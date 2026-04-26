@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>词林 · 词语积累 · 高保真原型</title>
+  <!-- Font Awesome 图标库 (简约线性风) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ----- 全局重置 & 变量 ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #E5E7EB;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    /* 移动卡片容器 — 模拟 iPhone 14 尺寸 */
+    #app {
+      width: 390px;
+      height: 844px;
+      background: #F9FAFB;
+      border-radius: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 主视图区域 (可滚动) */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 20px 20px;
+      scroll-behavior: smooth;
+    }
+
+    /* 隐藏滚动条 (保持干净) */
+    .main-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ----- 设计系统变量 (完全符合规范) ----- */
+    :root {
+      --primary: #4A7BFF;
+      --correct: #36D399;
+      --wrong: #F87272;
+      --bg-page: #F9FAFB;
+      --card-white: #FFFFFF;
+      --text-main: #1F2937;
+      --text-secondary: #6B7280;
+      --divider: #E5E7EB;
+      --radius-card: 12px;
+      --radius-btn: 8px;
+      --spacing-page: 20px;
+    }
+
+    /* 文字、卡片通用 */
+    body, button, input, div {
+      color: var(--text-main);
+    }
+
+    h1, h2, h3 {
+      font-weight: 600;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    /* 卡片 */
+    .card {
+      background: var(--card-white);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      border: 1px solid var(--divider);
+    }
+
+    /* 标签 */
+    .tag {
+      display: inline-block;
+      background: var(--card-white);
+      border: 1px solid var(--divider);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-right: 8px;
+      margin-bottom: 8px;
+      transition: all 0.1s;
+    }
+    .tag-primary {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #F0F4FF;
+    }
+
+    /* 按钮 */
+    .btn {
+      border-radius: var(--radius-btn);
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      background: white;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.8;
+    }
+
+    /* 底部导航栏 */
+    .bottom-tab {
+      height: 72px;
+      background: var(--card-white);
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: 8px;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: color 0.1s;
+      cursor: pointer;
+    }
+    .tab-item i {
+      font-size: 22px;
+    }
+    .tab-item.active {
+      color: var(--primary);
+    }
+
+    /* 页面容器 (用于切换) */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* 选项卡片 */
+    .option-card {
+      background: var(--card-white);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 2px solid transparent;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+      transition: border 0.1s;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .option-card.selected {
+      border-color: var(--primary);
+      background: #F5F8FF;
+    }
+
+    /* 进度条 */
+    .progress-bar {
+      height: 6px;
+      background: var(--divider);
+      border-radius: 10px;
+      margin: 12px 0 16px;
+    }
+    .progress-fill {
+      height: 6px;
+      border-radius: 10px;
+      background: var(--primary);
+      width: 0%;
+    }
+
+    /* 词语卡片网格 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .word-card {
+      background: var(--card-white);
+      border-radius: var(--radius-card);
+      padding: 14px 12px;
+      border: 1px solid var(--divider);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .word-card:active {
+      background: #F3F4F6;
+    }
+
+    /* 搜索条 */
+    .search-bar {
+      background: var(--card-white);
+      border-radius: 30px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+      border: 1px solid var(--divider);
+      margin-bottom: 20px;
+    }
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: transparent;
+    }
+    .search-bar i {
+      color: var(--text-secondary);
+    }
+
+    /* 辅助文字 */
+    .text-secondary { color: var(--text-secondary); }
+    .text-primary { color: var(--primary); }
+    .font-bold { font-weight: 700; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 16px; }
+    .mt-3 { margin-top: 16px; }
+    .flex-row { display: flex; align-items: center; justify-content: space-between; }
+
+    /* 详情页头部返回 */
+    .detail-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .back-btn {
+      font-size: 22px;
+      margin-right: 16px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 动态主内容区：所有页面均在此切换 -->
+  <div class="main-content" id="mainContent">
+    <!-- 1. 每日一练 (答题页) -->
+    <div id="page-practice" class="page active"></div>
+    <!-- 2. 成绩单页 (独立) -->
+    <div id="page-result" class="page"></div>
+    <!-- 3. 词语搜索页 -->
+    <div id="page-search" class="page"></div>
+    <!-- 4. 词语分类页 -->
+    <div id="page-category" class="page"></div>
+    <!-- 5. 我的页面 -->
+    <div id="page-profile" class="page"></div>
+    <!-- 6. 词语详情页 (独立) -->
+    <div id="page-detail" class="page"></div>
+    <!-- 7. 设置页 -->
+    <div id="page-settings" class="page"></div>
+    <!-- 8. 我的收藏页 -->
+    <div id="page-favorites" class="page"></div>
+    <!-- 9. 错题本页 -->
+    <div id="page-wrongbook" class="page"></div>
+  </div>
+
+  <!-- 底部固定导航 -->
+  <div class="bottom-tab">
+    <div class="tab-item active" data-tab="practice"><i class="far fa-calendar-check"></i><span>每日一练</span></div>
+    <div class="tab-item" data-tab="search"><i class="far fa-search"></i><span>词语搜索</span></div>
+    <div class="tab-item" data-tab="category"><i class="far fa-grid-2"></i><span>词语分类</span></div>
+    <div class="tab-item" data-tab="profile"><i class="far fa-user"></i><span>我的</span></div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- 全局数据 & 状态 ----------
+    // 词库样例 (符合高保真)
+    const wordDB = [
+      { id:1, name:'一心一意', pinyin:'yī xīn yī yì', definition:'形容心思专一，没有杂念。', pos:'成语', synonyms:['专心致志','全神贯注'], antonyms:['三心二意','心猿意马'], examples:['他无论做什么事都一心一意。','学习时需要一心一意，不能分神。'] },
+      { id:2, name:'兴高采烈', pinyin:'xìng gāo cǎi liè', definition:'兴致高，精神饱满。', pos:'成语', synonyms:['欢天喜地','欣喜若狂'], antonyms:['无精打采','闷闷不乐'], examples:['孩子们兴高采烈地去春游。','听到好消息，大家都兴高采烈。'] },
+      { id:3, name:'静谧', pinyin:'jìng mì', definition:'安静，形容寂静无声。', pos:'形容词', synonyms:['安静','宁静'], antonyms:['喧闹','嘈杂'], examples:['夜晚的森林一片静谧。','图书馆里十分静谧。'] },
+      { id:4, name:'和蔼', pinyin:'hé ǎi', definition:'态度温和，容易接近。', pos:'形容词', synonyms:['和善','慈祥'], antonyms:['严厉','粗暴'], examples:['李老师总是那么和蔼可亲。'] },
+    ];
+
+    // 答题题目 (每日一练)
+    const questions = [
+      { wordId:1, word:'一心一意', pinyin:'yī xīn yī yì', options:['他做事总是一心一意，从不马虎。','他一心一意地同时做着三件事。','只有一心一意才能把字写歪。','他一边看电视一边一心一意。'], correct:0, explanation:'“一心一意”指专心，选项A正确；其他选项都存在矛盾。' },
+      { wordId:2, word:'兴高采烈', pinyin:'xìng gāo cǎi liè', options:['他兴高采烈地哭着。','大家兴高采烈地迎接新年。','他兴高采烈地躺在床上发呆。','因为迟到，他兴高采烈。'], correct:1, explanation:'“兴高采烈”形容高兴，B符合语境。' },
+      { wordId:3, word:'静谧', pinyin:'jìng mì', options:['集市上人声静谧。','静谧的夜晚繁星点点。','教室里一片静谧的吵闹声。','他静谧地奔跑。'], correct:1, explanation:'静谧指安静，B正确。' },
+    ];
+
+    // 收藏列表 (id)
+    let favorites = new Set([1,3]); 
+    // 错题本 (记录答错的题目索引)
+    let wrongList = []; 
+
+    // 答题状态
+    let currentQIndex = 0;
+    let selectedOption = null;       // 当前题目选中项索引
+    let answerSubmitted = false;     // 是否已提交本题
+    let userAnswers = {};           // 记录每题选择的答案
+
+    // 当前展示的详情词语id
+    let currentDetailId = 1;
+
+    // UI 切换
+    const pages = {
+      practice: document.getElementById('page-practice'),
+      result: document.getElementById('page-result'),
+      search: document.getElementById('page-search'),
+      category: document.getElementById('page-category'),
+      profile: document.getElementById('page-profile'),
+      detail: document.getElementById('page-detail'),
+      settings: document.getElementById('page-settings'),
+      favorites: document.getElementById('page-favorites'),
+      wrongbook: document.getElementById('page-wrongbook')
+    };
+
+    // 底部导航切换
+    const tabs = document.querySelectorAll('.tab-item');
+    let currentMainPage = 'practice'; 
+
+    function showPage(pageId) {
+      Object.values(pages).forEach(p => p.classList.remove('active'));
+      if(pages[pageId]) pages[pageId].classList.add('active');
+      currentMainPage = pageId;
+      // 渲染对应页面
+      if(pageId === 'practice') renderPractice();
+      else if(pageId === 'search') renderSearchPage();
+      else if(pageId === 'category') renderCategoryPage();
+      else if(pageId === 'profile') renderProfilePage();
+      else if(pageId === 'detail') renderDetailPage(currentDetailId);
+      else if(pageId === 'settings') renderSettings();
+      else if(pageId === 'favorites') renderFavorites();
+      else if(pageId === 'wrongbook') renderWrongbook();
+    }
+
+    // 底部导航事件
+    tabs.forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        const tabName = tab.dataset.tab;
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        if(tabName === 'practice') showPage('practice');
+        else if(tabName === 'search') showPage('search');
+        else if(tabName === 'category') showPage('category');
+        else if(tabName === 'profile') showPage('profile');
+      });
+    });
+
+    // ---------- 辅助函数 打开详情 ----------
+    function openDetail(wordId) {
+      currentDetailId = wordId;
+      showPage('detail');
+    }
+
+    // ---------- 每日一练渲染 ----------
+    function renderPractice() {
+      const q = questions[currentQIndex];
+      if(!q) return;
+      const total = questions.length;
+      const progress = ((currentQIndex+1)/total)*100;
+      const submitted = answerSubmitted;
+      const selected = selectedOption;
+      const isCorrect = (selected === q.correct);
+      
+      let html = `
+        <div class="flex-row" style="margin-bottom: 8px;">
+          <span class="page-title">词语积累</span>
+          <span style="font-size:13px; color: var(--text-secondary);"><i class="far fa-calendar-alt"></i> 4月21日</span>
+        </div>
+        <div class="flex-row"><span style="font-size:15px;">今日 ${currentQIndex+1}/${total} 题</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%;"></div></div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:20px; font-weight:700;">${q.word}</div>
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:6px;">${q.pinyin}</div>
+        </div>
+        <div style="margin: 16px 0 8px; font-size:15px;">请选出使用正确的句子</div>
+      `;
+      // 选项
+      q.options.forEach((opt, idx) => {
+        let selectedClass = (selected === idx) ? 'selected' : '';
+        html += `<div class="option-card ${selectedClass}" data-opt-index="${idx}">${String.fromCharCode(65+idx)}. ${opt}</div>`;
+      });
+
+      // 答题反馈区域
+      if(submitted) {
+        const correctOptText = q.options[q.correct];
+        if(isCorrect) {
+          html += `<div style="margin-top:20px; color:var(--correct);"><i class="fas fa-check-circle"></i> 回答正确 <span style="font-size:13px; margin-left:8px;">👍 很棒</span></div>`;
+        } else {
+          html += `<div style="margin-top:20px; color:var(--wrong);"><i class="fas fa-times-circle"></i> 回答错误</div>`;
+          html += `<div style="margin-top:8px; background:#FFF1F0; padding:12px; border-radius:12px; font-size:13px; color:var(--text-secondary);">✅ 正确：${correctOptText}<br>📘 ${q.explanation}</div>`;
+        }
+      }
+
+      // 底部按钮
+      html += `<div style="display:flex; gap:12px; margin-top:24px;">`;
+      html += `<button class="btn btn-outline" style="flex:1" id="prevQBtn" ${currentQIndex===0?'disabled':''}>上一题</button>`;
+      if(!submitted) {
+        html += `<button class="btn btn-primary" style="flex:1" id="submitAnswerBtn">提交</button>`;
+      } else {
+        if(currentQIndex === total-1) {
+          html += `<button class="btn btn-primary" style="flex:1" id="finishToResultBtn">查看成绩单</button>`;
+        } else {
+          html += `<button class="btn btn-primary" style="flex:1" id="nextQBtn">下一题</button>`;
+        }
+      }
+      html += `</div>`;
+      pages.practice.innerHTML = html;
+
+      // 绑定选项点击
+      document.querySelectorAll('.option-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if(answerSubmitted) return;
+          const idx = card.dataset.optIndex;
+          if(idx !== undefined) {
+            selectedOption = parseInt(idx);
+            renderPractice();
+          }
+        });
+      });
+      document.getElementById('prevQBtn')?.addEventListener('click', ()=>{
+        if(currentQIndex>0) { currentQIndex--; selectedOption=userAnswers[currentQIndex]??null; answerSubmitted=(selectedOption!==null); renderPractice(); }
+      });
+      document.getElementById('submitAnswerBtn')?.addEventListener('click', ()=>{
+        if(selectedOption===null) { alert('请选择一个选项'); return; }
+        answerSubmitted = true;
+        userAnswers[currentQIndex] = selectedOption;
+        if(selectedOption !== q.correct) wrongList.push({...q, userChoice: selectedOption});
+        renderPractice();
+      });
+      document.getElementById('nextQBtn')?.addEventListener('click', ()=>{
+        if(currentQIndex < total-1) { currentQIndex++; selectedOption=userAnswers[currentQIndex]??null; answerSubmitted=(selectedOption!==null); renderPractice(); }
+      });
+      document.getElementById('finishToResultBtn')?.addEventListener('click', ()=>{
+        showResultPage();
+      });
+    }
+
+    function showResultPage() {
+      const total = questions.length;
+      const correctCount = Object.entries(userAnswers).filter(([idx, ans])=> ans === questions[idx].correct).length;
+      const accuracy = Math.round((correctCount/total)*100);
+      pages.result.innerHTML = `
+        <div style="padding:20px 0; text-align:center;">
+          <div style="font-size:48px; font-weight:700; color:var(--primary);">${accuracy}%</div>
+          <div style="font-size:15px; margin:8px 0;">答对 ${correctCount}/${total} 题</div>
+          <div style="margin-top:32px; display:flex; gap:16px; justify-content:center;">
+            <button class="btn btn-outline" id="retryBtn">再练一遍</button>
+            <button class="btn btn-primary" id="backHomeFromResult">返回首页</button>
+          </div>
+        </div>
+      `;
+      showPage('result');
+      document.getElementById('retryBtn').addEventListener('click', ()=>{
+        currentQIndex=0; selectedOption=null; answerSubmitted=false; userAnswers={}; 
+        showPage('practice');
+      });
+      document.getElementById('backHomeFromResult').addEventListener('click', ()=>{
+        showPage('practice');
+      });
+    }
+
+    // ---------- 搜索页 ----------
+    function renderSearchPage() {
+      let html = `
+        <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="搜索词语、成语" id="searchInput" value=""><i class="far fa-times-circle" id="clearSearch" style="cursor:pointer;"></i></div>
+        <div id="searchHistorySection"><div class="section-title">最近搜索</div><div id="historyTags" class="flex-row" style="flex-wrap:wrap;"></div></div>
+        <div class="section-title mt-3">热门推荐</div><div class="flex-row" style="flex-wrap:wrap;" id="hotTags"></div>
+        <div id="searchResultsArea" class="mt-3"></div>
+      `;
+      pages.search.innerHTML = html;
+      
+      const history = ['一心一意','兴高采烈','和蔼'];
+      const hot = ['静谧','一心一意','兴高采烈','和蔼','全神贯注'];
+      const historyDiv = document.getElementById('historyTags');
+      history.forEach(w => { let t=document.createElement('span'); t.className='tag'; t.innerText=w; t.onclick=()=>{ document.getElementById('searchInput').value=w; performSearch(w); }; historyDiv.appendChild(t); });
+      const hotDiv = document.getElementById('hotTags');
+      hot.forEach(w => { let t=document.createElement('span'); t.className='tag tag-primary'; t.innerText=w; t.onclick=()=> openDetail(wordDB.find(d=>d.name===w)?.id||1); hotDiv.appendChild(t); });
+      
+      document.getElementById('clearSearch').addEventListener('click',()=>{ document.getElementById('searchInput').value=''; document.getElementById('searchResultsArea').innerHTML=''; });
+      document.getElementById('searchInput').addEventListener('input', (e)=> performSearch(e.target.value));
+      function performSearch(kw) {
+        const area = document.getElementById('searchResultsArea');
+        if(!kw) { area.innerHTML = ''; return; }
+        const results = wordDB.filter(w=> w.name.includes(kw) || w.definition.includes(kw));
+        if(results.length===0) area.innerHTML = '<div class="empty-state">暂无相关词语，请尝试其他关键词</div>';
+        else {
+          let resHtml = '<div class="section-title">搜索结果</div>';
+          results.forEach(r=>{ resHtml += `<div class="word-card" style="margin-bottom:8px;" data-id="${r.id}"><span style="font-weight:700;">${r.name}</span><span class="text-secondary" style="margin-left:10px;">${r.definition.substring(0,15)}…</span></div>`; });
+          area.innerHTML = resHtml;
+          document.querySelectorAll('#searchResultsArea .word-card').forEach(c=> c.addEventListener('click', ()=> openDetail(parseInt(c.dataset.id))));
+        }
+      }
+    }
+
+    // 分类页
+    function renderCategoryPage() {
+      const categories = ['写人','写景','心理','神态','动作','品质','哲理'];
+      let html = `<div style="display:flex; overflow-x:auto; gap:8px; padding-bottom:12px;" id="catTabs">`;
+      categories.forEach((cat,i)=>{ html += `<span class="tag ${i===0?'tag-primary':''}" data-cat="${cat}">${cat}</span>`; });
+      html += `</div><div class="grid-2" id="catGrid"></div>`;
+      pages.category.innerHTML = html;
+      
+      function showCat(cat) {
+        const grid = document.getElementById('catGrid');
+        let filtered = wordDB; 
+        grid.innerHTML = '';
+        filtered.forEach(w => { grid.innerHTML += `<div class="word-card" data-id="${w.id}"><div style="font-weight:700;">${w.name}</div><div class="text-secondary" style="font-size:13px;">${w.definition.substring(0,12)}</div></div>`; });
+        document.querySelectorAll('#catGrid .word-card').forEach(c=> c.addEventListener('click', ()=> openDetail(parseInt(c.dataset.id))));
+      }
+      showCat('写人');
+      document.querySelectorAll('#catTabs .tag').forEach(t=> t.addEventListener('click', ()=>{
+        document.querySelectorAll('#catTabs .tag').forEach(tt=> tt.classList.remove('tag-primary')); t.classList.add('tag-primary'); showCat(t.dataset.cat);
+      }));
+    }
+
+    // 个人中心
+    function renderProfilePage() {
+      pages.profile.innerHTML = `
+        <div style="background:linear-gradient(145deg, #EFF3FF, #fff); border-radius:24px; padding:24px; text-align:center;">
+          <div style="width:72px; height:72px; background:#D9E2FF; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-circle" style="font-size:48px; color:var(--primary);"></i></div>
+          <div style="font-weight:700; margin-top:12px;">词语旅人</div>
+        </div>
+        <div class="card flex-row" style="margin-top:20px; justify-content:space-around;">
+          <div><i class="far fa-calendar"></i><div>12天</div><small>学习天数</small></div>
+          <div><i class="far fa-check-circle"></i><div>86</div><small>累计答题</small></div>
+          <div><i class="far fa-chart-bar"></i><div>78%</div><small>正确率</small></div>
+          <div><i class="far fa-star"></i><div>${favorites.size}</div><small>收藏</small></div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="flex-row" style="padding:12px 0;" data-nav="favorites"><span><i class="far fa-star"></i> 我的收藏</span><i class="fas fa-chevron-right text-secondary"></i></div>
+          <div class="flex-row" style="padding:12px 0;" data-nav="wrongbook"><span><i class="far fa-times-circle"></i> 错题本</span><i class="fas fa-chevron-right text-secondary"></i></div>
+          <div class="flex-row" style="padding:12px 0;" data-nav="settings"><span><i class="far fa-cog"></i> 设置</span><i class="fas fa-chevron-right text-secondary"></i></div>
+        </div>
+      `;
+      document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', ()=>{
+        const nav = el.dataset.nav; if(nav==='favorites') showPage('favorites'); else if(nav==='wrongbook') showPage('wrongbook'); else if(nav==='settings') showPage('settings');
+      }));
+    }
+
+    // 详情页 (核心)
+    function renderDetailPage(wordId) {
+      const w = wordDB.find(w=>w.id===wordId) || wordDB[0];
+      const isFav = favorites.has(w.id);
+      pages.detail.innerHTML = `
+        <div class="detail-header"><i class="fas fa-arrow-left back-btn" id="backFromDetail"></i><span class="page-title">词语详情</span><i class="far ${isFav?'fa-star':'fa-star'} fav-btn" style="margin-left:auto; font-size:22px; color:${isFav?'var(--primary)':'var(--text-secondary)'};" id="toggleFav"></i></div>
+        <div style="text-align:center;"><span style="font-size:24px; font-weight:700;">${w.name}</span><div class="text-secondary">${w.pinyin}</div></div>
+        <div style="margin:16px 0;"><span class="tag tag-primary">${w.pos}</span></div>
+        <div><span class="font-bold">释义：</span>${w.definition}</div>
+        <div class="mt-3"><span class="font-bold">近义词：</span>${w.synonyms.map(s=>`<span class="tag syn-tag" data-word="${s}">${s}</span>`).join('')}</div>
+        <div class="mt-3"><span class="font-bold">反义词：</span>${w.antonyms.map(a=>`<span class="tag ant-tag" data-word="${a}">${a}</span>`).join('')}</div>
+        <div class="mt-3"><span class="font-bold">例句：</span>${w.examples.map((ex,i)=>`<div>${i+1}. ${ex}</div>`).join('')}</div>
+      `;
+      document.getElementById('backFromDetail').addEventListener('click', ()=> showPage(currentMainPage==='detail'?'practice':currentMainPage));
+      document.getElementById('toggleFav').addEventListener('click', (e)=>{
+        if(favorites.has(w.id)) favorites.delete(w.id); else favorites.add(w.id);
+        renderDetailPage(w.id);
+      });
+      document.querySelectorAll('.syn-tag, .ant-tag').forEach(t=> t.addEventListener('click', ()=>{
+        const word = t.dataset.word; const found = wordDB.find(d=>d.name===word); if(found) openDetail(found.id);
+      }));
+    }
+
+    function renderSettings() {
+      pages.settings.innerHTML = `<div class="detail-header"><i class="fas fa-arrow-left back-btn" id="backFromSettings"></i><span class="page-title">设置</span></div>
+        <div class="card"><div class="flex-row">字体大小 <span>中 <i class="fas fa-chevron-right"></i></span></div><div class="flex-row mt-3">夜间模式 <span><i class="fas fa-toggle-off" style="font-size:22px;"></i></span></div></div>`; 
+      document.getElementById('backFromSettings').addEventListener('click', ()=> showPage('profile'));
+    }
+    function renderFavorites() {
+      const favWords = wordDB.filter(w=> favorites.has(w.id));
+      pages.favorites.innerHTML = `<div class="detail-header"><i class="fas fa-arrow-left back-btn" id="backFav"></i><span class="page-title">我的收藏</span></div>`;
+      favWords.forEach(w=> { pages.favorites.innerHTML += `<div class="word-card" data-id="${w.id}">${w.name}<span class="text-secondary"> ${w.definition}</span></div>`; });
+      document.getElementById('backFav').addEventListener('click', ()=> showPage('profile'));
+      document.querySelectorAll('#page-favorites .word-card').forEach(c=> c.addEventListener('click', ()=> openDetail(parseInt(c.dataset.id))));
+    }
+    function renderWrongbook() {
+      pages.wrongbook.innerHTML = `<div class="detail-header"><i class="fas fa-arrow-left back-btn" id="backWrong"></i><span class="page-title">错题本</span></div>`;
+      wrongList.forEach((item,i)=> { pages.wrongbook.innerHTML += `<div class="card">${item.word} — 你选:${item.options[item.userChoice]}<br><span class="text-secondary">解析:${item.explanation}</span></div>`; });
+      document.getElementById('backWrong').addEventListener('click', ()=> showPage('profile'));
+    }
+
+    // 初始化展示
+    renderPractice();
+    // 全局监听返回处理
+  })();
+</script>
+</body>
+</html>

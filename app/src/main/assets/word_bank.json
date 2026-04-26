@@ -1,0 +1,142 @@
+[
+  {
+    "word": "一心一意",
+    "pinyin": "yī xīn yī yì",
+    "type": "成语",
+    "meaning": "心思、意念专一",
+    "correctSentence": "他做事情总是一心一意，从不马虎。",
+    "wrongSentences": [
+      "他一心一意地同时做三件事。",
+      "只有一心一意才能把字写歪。",
+      "他一边看电视一边一心一意。"
+    ],
+    "category": "品质",
+    "level": 1
+  },
+  {
+    "word": "兴高采烈",
+    "pinyin": "xìng gāo cǎi liè",
+    "type": "成语",
+    "meaning": "形容兴致勃勃，情绪热烈",
+    "correctSentence": "孩子们兴高采烈地迎接新年的到来。",
+    "wrongSentences": [
+      "他兴高采烈地参加了考试，但考了零分。",
+      "听到这个坏消息，他兴高采烈地哭了。",
+      "他兴高采烈地把自己的钱捐给了坏人。"
+    ],
+    "category": "情绪",
+    "level": 1
+  },
+  {
+    "word": "静谧",
+    "pinyin": "jìng mì",
+    "type": "形容词",
+    "meaning": "安静；安宁",
+    "correctSentence": "静谧的夜晚繁星点点。",
+    "wrongSentences": [
+      "集市上人声静谧。",
+      "教室里一片静谧的吵闹声。",
+      "他静谧地奔跑。"
+    ],
+    "category": "写景",
+    "level": 1
+  },
+  {
+    "word": "和蔼",
+    "pinyin": "hé ǎi",
+    "type": "形容词",
+    "meaning": "态度温和，容易接近",
+    "correctSentence": "老师的态度非常和蔼，同学们都很喜欢她。",
+    "wrongSentences": [
+      "他和蔼地拒绝了我的请求。",
+      "敌人的态度很和蔼。",
+      "他和蔼地骂了我一顿。"
+    ],
+    "category": "写人",
+    "level": 1
+  },
+  {
+    "word": "恍然大悟",
+    "pinyin": "huǎng rán dà wù",
+    "type": "成语",
+    "meaning": "形容一下子明白过来",
+    "correctSentence": "听了老师的解释，我恍然大悟。",
+    "wrongSentences": [
+      "我恍然大悟地吃饭。",
+      "他恍然大悟地跑了出去。",
+      "天气恍然大悟变冷了。"
+    ],
+    "category": "心理",
+    "level": 2
+  },
+  {
+    "word": "小心翼翼",
+    "pinyin": "xiǎo xīn yì yì",
+    "type": "成语",
+    "meaning": "形容举动十分谨慎，丝毫不敢疏忽",
+    "correctSentence": "他小心翼翼地端着茶杯，生怕打翻了。",
+    "wrongSentences": [
+      "他小心翼翼地大声喊叫。",
+      "她小心翼翼地跑向终点。",
+      "孩子们小心翼翼地在操场上玩耍。"
+    ],
+    "category": "动作",
+    "level": 2
+  },
+  {
+    "word": "美不胜收",
+    "pinyin": "měi bù shèng shōu",
+    "type": "成语",
+    "meaning": "美好的东西太多，一时接受不完",
+    "correctSentence": "春天的花园里，各种花朵盛开，美不胜收。",
+    "wrongSentences": [
+      "他的房间里乱七八糟，美不胜收。",
+      "这个坏消息让我美不胜收。",
+      "他美不胜收地吃着垃圾食品。"
+    ],
+    "category": "写景",
+    "level": 2
+  },
+  {
+    "word": "持之以恒",
+    "pinyin": "chí zhī yǐ héng",
+    "type": "成语",
+    "meaning": "有恒心地坚持下去",
+    "correctSentence": "学习需要持之以恒，才能取得好成绩。",
+    "wrongSentences": [
+      "他持之以恒地玩游戏，成绩一落千丈。",
+      "我持之以恒地只吃零食，身体越来越差。",
+      "他持之以恒地熬夜，第二天精神不振。"
+    ],
+    "category": "品质",
+    "level": 3
+  },
+  {
+    "word": "别出心裁",
+    "pinyin": "bié chū xīn cái",
+    "type": "成语",
+    "meaning": "独创一格，与众不同",
+    "correctSentence": "她的服装设计别出心裁，赢得了大家的赞赏。",
+    "wrongSentences": [
+      "他别出心裁地抄袭了别人的作业。",
+      "这个小偷别出心裁地偷了我的钱包。",
+      "他别出心裁地迟到了。"
+    ],
+    "category": "创意",
+    "level": 3
+  },
+  {
+    "word": "锲而不舍",
+    "pinyin": "qiè ér bù shě",
+    "type": "成语",
+    "meaning": "比喻有恒心，有毅力",
+    "correctSentence": "他锲而不舍地研究，终于取得了突破性进展。",
+    "wrongSentences": [
+      "他锲而不舍地看电视，眼睛都看坏了。",
+      "她锲而不舍地逛街，钱包都空了。",
+      "他锲而不舍地睡懒觉，错过了考试。"
+    ],
+    "category": "品质",
+    "level": 3
+  }
+]
