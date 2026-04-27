@@ -37,7 +37,8 @@ fun ProfileScreen(
     viewModel: ProfileViewModel,
     onNavigateToFavorites: () -> Unit,
     onNavigateToWrongBook: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    onNavigateToLearningAnalytics: () -> Unit
 ) {
     val user = viewModel.getUser()
     var showEditDialog by remember { mutableStateOf(false) }
@@ -152,7 +153,8 @@ fun ProfileScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 24.dp),
+                .padding(bottom = 24.dp)
+                .clickable { onNavigateToLearningAnalytics() },
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.White

@@ -16,6 +16,7 @@ sealed class Screen {
     object WrongBook : Screen()
     object Review : Screen()
     object Settings : Screen()
+    object LearningAnalytics : Screen()
 }
 
 class AppNavigation {
@@ -55,6 +56,10 @@ class AppNavigation {
 
     fun navigateToReview() {
         navigateTo(Screen.Review)
+    }
+
+    fun navigateToLearningAnalytics() {
+        navigateTo(Screen.LearningAnalytics)
     }
 
     fun getBottomTabScreens(): List<Screen> {

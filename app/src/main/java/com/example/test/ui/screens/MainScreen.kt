@@ -16,6 +16,7 @@ import com.example.test.navigation.AppNavigation
 import com.example.test.ui.components.BottomNavigationBar
 import com.example.test.ui.screens.ReviewScreen
 import com.example.test.viewmodel.CategoryViewModel
+import com.example.test.viewmodel.LearningViewModel
 import com.example.test.viewmodel.PracticeViewModel
 import com.example.test.viewmodel.ProfileViewModel
 import com.example.test.viewmodel.SearchViewModel
@@ -31,6 +32,7 @@ fun MainScreen() {
     val searchViewModel = remember { SearchViewModel(repository) }
     val categoryViewModel = remember { CategoryViewModel(repository) }
     val profileViewModel = remember { ProfileViewModel(repository, localDataRepository) }
+    val learningViewModel = remember { LearningViewModel() }
 
     Scaffold(
         modifier = Modifier
@@ -63,7 +65,7 @@ fun MainScreen() {
                         viewModel = practiceViewModel,
                         onNavigateToResult = { navigation.navigateToResult() },
                         onNavigateToWordDetail = { wordId -> navigation.navigateToWordDetail(wordId) },
-                        onBackClick = { navigation.navigateBack() }
+                        onNavigateBack = { navigation.navigateBack() }
                     )
                 }
                 is com.example.test.navigation.Screen.Search -> {
@@ -83,7 +85,8 @@ fun MainScreen() {
                         viewModel = profileViewModel,
                         onNavigateToFavorites = { navigation.navigateToFavorites() },
                         onNavigateToWrongBook = { navigation.navigateToWrongBook() },
-                        onNavigateToSettings = { navigation.navigateToSettings() }
+                        onNavigateToSettings = { navigation.navigateToSettings() },
+                        onNavigateToLearningAnalytics = { navigation.navigateToLearningAnalytics() }
                     )
                 }
                 is com.example.test.navigation.Screen.WordDetail -> {
@@ -120,6 +123,12 @@ fun MainScreen() {
                 is com.example.test.navigation.Screen.Settings -> {
                     SettingsScreen(
                         onBackClick = { navigation.navigateBack() }
+                    )
+                }
+                is com.example.test.navigation.Screen.LearningAnalytics -> {
+                    LearningAnalyticsScreen(
+                        onNavigateBack = { navigation.navigateBack() },
+                        viewModel = learningViewModel
                     )
                 }
             }
